@@ -2,7 +2,10 @@
   "canvas": {
     "baseWidth": 800,
     "baseHeight": 480,
-    "backgroundColor": "#CBD8E2"
+    "backgroundColor": "#CBD8E2",
+    "scale": 1.0,
+    "offsetX": 0,
+    "offsetY": 0
   },
   "colors": {
     "background": "#CBD8E2",

@@ -26,49 +26,52 @@
       </clipPath>
     </defs>
 
-    <!-- Layer 0: Backside (Frame garis wajah & antena) -->
-    <g id="layer-backside"></g>
+    <!-- Root panggung wajah agar skala, offset anchor, dan penutupan tepi bersifat fleksibel -->
+    <g id="face-stage">
+      <!-- Layer 0: Backside (Frame garis wajah & antena) -->
+      <g id="layer-backside"></g>
 
-    <!-- Layer 1: Blush pipi (di bawah mata) -->
-    <g id="layer-blush">
-      <image id="blush-l" href="" style="display: none;" />
-      <image id="blush-r" href="" style="display: none;" />
-    </g>
-
-    <!-- Layer 2: Mulut (Viseme / Ekspresi) -->
-    <g id="layer-mouth" class="anim-mouth">
-      <image id="mouth" href="" />
-    </g>
-
-    <!-- Layer 3: Mata Kiri & Kanan (dengan kedip) -->
-    <g id="layer-eyes">
-      <g id="eye-l-wrap" class="anim-eye" clip-path="url(#eye-l-clip)">
-        <image id="eye-l" href="" />
+      <!-- Layer 1: Blush pipi (di bawah mata) -->
+      <g id="layer-blush">
+        <image id="blush-l" href="" style="display: none;" />
+        <image id="blush-r" href="" style="display: none;" />
       </g>
-      <g id="eye-r-wrap" class="anim-eye" clip-path="url(#eye-r-clip)">
-        <image id="eye-r" href="" />
-      </g>
-    </g>
 
-    <!-- Layer 4: Air Mata (Mengalir ke bawah membasahi mata & pipi, di atas garis mata) -->
-    <g id="layer-tears">
-      <g clip-path="url(#tear-l-clip)">
-        <g id="tear-l-wrap" class="anim-tear">
-          <image id="tear-l-1" href="" style="display: none;" />
-          <image id="tear-l-2" href="" style="display: none;" />
+      <!-- Layer 2: Mulut (Viseme / Ekspresi) -->
+      <g id="layer-mouth" class="anim-mouth">
+        <image id="mouth" href="" />
+      </g>
+
+      <!-- Layer 3: Mata Kiri & Kanan (dengan kedip) -->
+      <g id="layer-eyes">
+        <g id="eye-l-wrap" class="anim-eye" clip-path="url(#eye-l-clip)">
+          <image id="eye-l" href="" />
+        </g>
+        <g id="eye-r-wrap" class="anim-eye" clip-path="url(#eye-r-clip)">
+          <image id="eye-r" href="" />
         </g>
       </g>
-      <g clip-path="url(#tear-r-clip)">
-        <g id="tear-r-wrap" class="anim-tear">
-          <image id="tear-r-1" href="" style="display: none;" />
-          <image id="tear-r-2" href="" style="display: none;" />
+
+      <!-- Layer 4: Air Mata (Mengalir ke bawah membasahi mata & pipi, di atas garis mata) -->
+      <g id="layer-tears">
+        <g clip-path="url(#tear-l-clip)">
+          <g id="tear-l-wrap" class="anim-tear">
+            <image id="tear-l-1" href="" style="display: none;" />
+            <image id="tear-l-2" href="" style="display: none;" />
+          </g>
+        </g>
+        <g clip-path="url(#tear-r-clip)">
+          <g id="tear-r-wrap" class="anim-tear">
+            <image id="tear-r-1" href="" style="display: none;" />
+            <image id="tear-r-2" href="" style="display: none;" />
+          </g>
         </g>
       </g>
-    </g>
 
-    <!-- Layer 5: Efek Overlay (Tanda Seru / Tanda Tanya melayang) -->
-    <g id="layer-effects">
-      <image id="effect-sym" href="" style="display: none;" />
+      <!-- Layer 5: Efek Overlay (Tanda Seru / Tanda Tanya melayang) -->
+      <g id="layer-effects">
+        <image id="effect-sym" href="" style="display: none;" />
+      </g>
     </g>
   </svg>
 

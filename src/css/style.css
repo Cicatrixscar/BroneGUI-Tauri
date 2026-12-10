@@ -252,3 +252,78 @@ kbd {
   pointer-events: none;
   z-index: 110;
 }
+
+.viewport-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.viewport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.viewport-label {
+  font-size: 12px;
+  color: #8b949e;
+}
+
+.viewport-label strong {
+  color: #58a6ff;
+}
+
+.viewport-btn-group {
+  display: flex;
+  gap: 4px;
+}
+
+.panel-btn.compact {
+  padding: 4px 7px;
+  font-size: 11px;
+  justify-content: center;
+}
+
+.panel-btn.compact.center {
+  width: 100%;
+  padding: 5px;
+}
+
+#viewport-scale-slider {
+  width: 100%;
+  accent-color: #58a6ff;
+  cursor: pointer;
+}
+
+.viewport-anchor-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(3, 28px);
+  gap: 4px;
+}
+
+.align-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.viewport-coords {
+  font-size: 11px;
+  font-family: monospace;
+  color: #79c0ff;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  padding: 3px 6px;
+}

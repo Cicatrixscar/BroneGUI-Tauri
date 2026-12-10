@@ -13,6 +13,8 @@ export class ModeManager {
     this.onModeChange = null;
     this.visemeController = null;
     this.onVisemeModeChange = null;
+    this.onVisemeOffsetChange = null;
+    this.onViewportChange = null;
     this.handleKeyDown = this.handleKeyDown.bind(this);
 
     window.addEventListener('keydown', this.handleKeyDown);
@@ -120,6 +122,78 @@ export class ModeManager {
       }
       this.onVisemeOffsetChange?.(newOffset);
       return;
+    }
+
+    // Live adjustment skala & anchor posisi wajah ala Canva (Arrow, - / = / 0, Home)
+    const isFormField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target?.tagName);
+    if (!isFormField && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const nudgeStep = event.shiftKey ? 1 : 5;
+      if (key === 'ArrowUp') {
+        event.preventDefault();
+        this.state?.nudgeViewport?.(0, -nudgeStep);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (key === 'ArrowDown') {
+        event.preventDefault();
+        this.state?.nudgeViewport?.(0, nudgeStep);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (key === 'ArrowLeft') {
+        event.preventDefault();
+        this.state?.nudgeViewport?.(-nudgeStep, 0);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (key === 'ArrowRight') {
+        event.preventDefault();
+        this.state?.nudgeViewport?.(nudgeStep, 0);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+
+      const scaleStep = event.shiftKey ? 0.01 : 0.02;
+      if (key === '-' || key === '_') {
+        event.preventDefault();
+        this.state?.adjustViewportScale?.(-scaleStep);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (key === '=' || key === '+') {
+        event.preventDefault();
+        this.state?.adjustViewportScale?.(scaleStep);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (key === '0') {
+        event.preventDefault();
+        this.state?.setViewportScale?.(1.0);
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      const lower = key.toLowerCase();
+      const keyCenterH = (this.keymap.viewportCenterH ?? 'h').toLowerCase();
+      const keyCenterV = (this.keymap.viewportCenterV ?? 'v').toLowerCase();
+      const keyReset = this.keymap.viewportReset ?? 'Home';
+      if (lower === keyCenterH) {
+        event.preventDefault();
+        this.state?.centerHorizontal?.();
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (lower === keyCenterV) {
+        event.preventDefault();
+        this.state?.centerVertical?.();
+        this.onViewportChange?.(this.state);
+        return;
+      }
+      if (key === keyReset) {
+        event.preventDefault();
+        this.state?.resetViewport?.();
+        this.onViewportChange?.(this.state);
+        return;
+      }
     }
 
     // Mode dinamis tetap mengabaikan kontrol ekspresi/viseme manual.

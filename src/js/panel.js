@@ -115,6 +115,41 @@ export class ControlPanel {
       </div>
 
       <div class="panel-section">
+        <div class="section-title">Posisi & Skala Layar (Arrow / - = 0)</div>
+        <div class="viewport-controls">
+          <div class="viewport-row">
+            <span class="viewport-label">Skala: <strong id="viewport-scale-val">${Math.round((this.state?.viewportScale ?? 1) * 100)}%</strong></span>
+            <div class="viewport-btn-group">
+              <button id="btn-scale-down" class="panel-btn compact" type="button" title="Perkecil (-)"><kbd>-</kbd> -2%</button>
+              <button id="btn-scale-reset" class="panel-btn compact" type="button" title="Reset Skala (0)"><kbd>0</kbd> 100%</button>
+              <button id="btn-scale-up" class="panel-btn compact" type="button" title="Perbesar (=)"><kbd>=</kbd> +2%</button>
+            </div>
+          </div>
+          <input id="viewport-scale-slider" type="range" min="50" max="150" step="1" value="${Math.round((this.state?.viewportScale ?? 1) * 100)}" aria-label="Skala Wajah" />
+
+          <div class="viewport-anchor-grid">
+            <div class="dpad-grid">
+              <span></span>
+              <button id="btn-pos-up" class="panel-btn compact center" type="button" title="Geser Atas (ArrowUp)"><kbd>↑</kbd></button>
+              <span></span>
+              <button id="btn-pos-left" class="panel-btn compact center" type="button" title="Geser Kiri (ArrowLeft)"><kbd>←</kbd></button>
+              <button id="btn-pos-center" class="panel-btn compact center" type="button" title="Center H & V"><kbd>⌖</kbd></button>
+              <button id="btn-pos-right" class="panel-btn compact center" type="button" title="Geser Kanan (ArrowRight)"><kbd>→</kbd></button>
+              <span></span>
+              <button id="btn-pos-down" class="panel-btn compact center" type="button" title="Geser Bawah (ArrowDown)"><kbd>↓</kbd></button>
+              <span></span>
+            </div>
+            <div class="align-actions">
+              <div class="viewport-coords" id="viewport-pos-val">X: ${this.state?.viewportOffsetX ?? 0}, Y: ${this.state?.viewportOffsetY ?? 0}</div>
+              <button id="btn-center-h" class="panel-btn compact" type="button" title="Rata Tengah Horizontal (${(this.keymap.viewportCenterH ?? 'h').toUpperCase()})"><kbd>${(this.keymap.viewportCenterH ?? 'h').toUpperCase()}</kbd> ⇔ Center H</button>
+              <button id="btn-center-v" class="panel-btn compact" type="button" title="Rata Tengah Vertikal (${(this.keymap.viewportCenterV ?? 'v').toUpperCase()})"><kbd>${(this.keymap.viewportCenterV ?? 'v').toUpperCase()}</kbd> ⇕ Center V</button>
+              <button id="btn-viewport-reset" class="panel-btn compact" type="button" title="Reset Kondisi Semula (${this.keymap.viewportReset ?? 'Home'})"><kbd>${this.keymap.viewportReset ?? 'Home'}</kbd> ↺ Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
         <div class="section-title">Ekspresi (1–9)</div>
         <div class="button-grid" id="expr-buttons"></div>
       </div>
@@ -243,6 +278,36 @@ export class ControlPanel {
       });
     }
 
+    const bindViewportClick = (selector, fn) => {
+      const el = this.panelEl.querySelector(selector);
+      if (el && this.state) {
+        el.addEventListener('click', () => {
+          fn();
+          this.showViewportNotice();
+        });
+      }
+    };
+
+    bindViewportClick('#btn-scale-down', () => this.state.adjustViewportScale?.(-0.02));
+    bindViewportClick('#btn-scale-reset', () => this.state.setViewportScale?.(1.0));
+    bindViewportClick('#btn-scale-up', () => this.state.adjustViewportScale?.(0.02));
+    bindViewportClick('#btn-pos-up', () => this.state.nudgeViewport?.(0, -5));
+    bindViewportClick('#btn-pos-down', () => this.state.nudgeViewport?.(0, 5));
+    bindViewportClick('#btn-pos-left', () => this.state.nudgeViewport?.(-5, 0));
+    bindViewportClick('#btn-pos-right', () => this.state.nudgeViewport?.(5, 0));
+    bindViewportClick('#btn-pos-center', () => this.state.centerViewport?.());
+    bindViewportClick('#btn-center-h', () => this.state.centerHorizontal?.());
+    bindViewportClick('#btn-center-v', () => this.state.centerVertical?.());
+    bindViewportClick('#btn-viewport-reset', () => this.state.resetViewport?.());
+
+    const scaleSlider = this.panelEl.querySelector('#viewport-scale-slider');
+    if (scaleSlider && this.state) {
+      scaleSlider.addEventListener('input', () => {
+        this.state.setViewportScale?.(Number(scaleSlider.value) / 100);
+        this.showViewportNotice();
+      });
+    }
+
     this.updateActiveIndicators();
   }
 
@@ -286,6 +351,18 @@ export class ControlPanel {
     this.updateActiveIndicators();
   }
 
+  showViewportNotice() {
+    if (!this.visemeNotice || !this.state) return;
+    const scalePct = Math.round((this.state.viewportScale ?? 1) * 100);
+    const ox = this.state.viewportOffsetX ?? 0;
+    const oy = this.state.viewportOffsetY ?? 0;
+    this.visemeNotice.textContent = `📐 Layar | Skala: ${scalePct}% | Posisi: X ${ox}, Y ${oy}  [Arrow: geser | -/=: skala | H: center H | V: center V | Home: reset]`;
+    this.visemeNotice.hidden = false;
+    clearTimeout(this.visemeNoticeTimer);
+    this.visemeNoticeTimer = setTimeout(() => { this.visemeNotice.hidden = true; }, 2200);
+    this.updateActiveIndicators();
+  }
+
   updateActiveIndicators() {
     if (!this.panelEl || !this.state) return;
 
@@ -297,6 +374,16 @@ export class ControlPanel {
       const offset = this.visemeController.leadOffset ?? 0;
       offsetEl.textContent = `${offset} ms${offset > 0 ? ' (lead)' : ''}`;
     }
+
+    const scalePct = Math.round((this.state.viewportScale ?? 1) * 100);
+    const scaleEl = this.panelEl.querySelector('#viewport-scale-val');
+    if (scaleEl) scaleEl.textContent = `${scalePct}%`;
+
+    const scaleSlider = this.panelEl.querySelector('#viewport-scale-slider');
+    if (scaleSlider) scaleSlider.value = String(scalePct);
+
+    const posEl = this.panelEl.querySelector('#viewport-pos-val');
+    if (posEl) posEl.textContent = `X: ${this.state.viewportOffsetX ?? 0}, Y: ${this.state.viewportOffsetY ?? 0}`;
 
     // Update ekspresi aktif
     const currentEmotion = this.state.emosi;

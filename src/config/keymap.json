@@ -5,6 +5,9 @@
   "visemeOffsetDown": "[",
   "visemeOffsetUp": "]",
   "visemeOffsetReset": "\\",
+  "viewportCenterH": "h",
+  "viewportCenterV": "v",
+  "viewportReset": "Home",
   "expressions": {
     "1": "idle",
     "2": "confused",

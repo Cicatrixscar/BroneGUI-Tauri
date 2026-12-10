@@ -663,6 +663,10 @@ Toggle: **F2** (atau klik "Ganti Mode" di panel).
 | **F4** | Berganti mode viseme saat mode Dinamis (`Bawaan` ↔ `Streaming kata` ↔ `Fallback mulut`) |
 | **`[`** / **`]`** | **Live Calibration:** Kurangi / Tambah lead offset viseme (-10ms / +10ms, batas 0–200ms) |
 | **`\`** | **Reset Calibration:** Kembalikan lead offset viseme ke default (50ms) |
+| **Arrow (`↑ ↓ ← →`)** | Geser posisi anchor wajah (`±5` satuan SVG; tahan `Shift` untuk geser halus `±1`) |
+| **`-`** / **`=`** / **`0`** | Perkecil / Perbesar / Reset skala wajah (`50%–150%`) |
+| **`H`** / **`V`** | Auto-center posisi wajah secara **Horizontal (`X: 0`)** atau **Vertikal (`Y: 0`)** secara terpisah |
+| **`Home`** | Reset posisi & skala layar ke kondisi semula (`100%`, `X: 0, Y: 0`) |
 | **F3** | Toggle panel kontrol (hanya di mode statis) |
 | **Escape** / **Ctrl+Q** | Keluar aplikasi |
 | **1–9** | Set ekspresi (hanya di mode statis) |

@@ -2,6 +2,32 @@
 import { MouthMorph } from './mouthMorph.js';
 import { isGazeSuspended, measureGazeGeometry } from './gaze.js';
 
+export function computeResponsiveViewBox(width, height, baseWidth = 800, baseHeight = 480) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { x: 0, y: 0, width: baseWidth, height: baseHeight };
+  }
+  const aspect = width / height;
+  const baseAspect = baseWidth / baseHeight;
+  if (aspect >= baseAspect) {
+    const vbHeight = baseHeight;
+    const vbWidth = baseHeight * aspect;
+    return { x: (baseWidth - vbWidth) / 2, y: 0, width: vbWidth, height: vbHeight };
+  }
+  const vbWidth = baseWidth;
+  const vbHeight = baseWidth / aspect;
+  return { x: 0, y: (baseHeight - vbHeight) / 2, width: vbWidth, height: vbHeight };
+}
+
+export function computeStageTransform(baseWidth = 800, baseHeight = 480, scale = 1, offsetX = 0, offsetY = 0) {
+  const s = Number.isFinite(scale) ? scale : 1;
+  const ox = Number.isFinite(offsetX) ? offsetX : 0;
+  const oy = Number.isFinite(offsetY) ? offsetY : 0;
+  if (s === 1 && ox === 0 && oy === 0) return '';
+  const cx = baseWidth / 2;
+  const cy = baseHeight / 2;
+  return `translate(${cx + ox} ${cy + oy}) scale(${s}) translate(${-cx} ${-cy})`;
+}
+
 export class Renderer {
   constructor(svgElement, state, blinkController, config) {
     this.svg = svgElement;
@@ -16,6 +42,7 @@ export class Renderer {
     this.gazeClosingDuration = 0;
 
     // Elemen DOM SVG
+    this.faceStage = this.svg.querySelector('#face-stage');
     this.backsideGroup = this.svg.querySelector('#layer-backside');
     this.blushL = this.svg.querySelector('#blush-l');
     this.blushR = this.svg.querySelector('#blush-r');
@@ -70,26 +97,83 @@ export class Renderer {
     }
 
     this.initBackside();
+    this.updateViewport();
     this.initAnimeAnimations();
+
+    // Pantau perubahan ukuran layar/jendela agar gap ujung tepi selalu tertutup
+    this._onResize = () => this.updateViewport();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', this._onResize);
+    }
+    if (typeof ResizeObserver === 'function' && this.svg && typeof this.svg.getBoundingClientRect === 'function') {
+      try {
+        this._resizeObserver = new ResizeObserver(this._onResize);
+        this._resizeObserver.observe(this.svg);
+      } catch {}
+    }
 
     // Dengarkan perubahan state wajah
     if (this.state) {
       if (typeof this.state.addListener === 'function') {
-        this.state.addListener(() => this.applyState());
+        this.state.addListener(() => {
+          this.updateViewport();
+          this.applyState();
+        });
       } else {
-        this.state.onStateChange = () => this.applyState();
+        this.state.onStateChange = () => {
+          this.updateViewport();
+          this.applyState();
+        };
       }
     }
 
     this.render = this.render.bind(this);
   }
 
+  updateViewport() {
+    if (!this.svg) return;
+    const rect = typeof this.svg.getBoundingClientRect === 'function'
+      ? this.svg.getBoundingClientRect()
+      : null;
+    const width = (rect && rect.width > 0 ? rect.width : this.svg.clientWidth) || 0;
+    const height = (rect && rect.height > 0 ? rect.height : this.svg.clientHeight) || 0;
+
+    if (width > 0 && height > 0 && typeof this.svg.setAttribute === 'function') {
+      const vb = computeResponsiveViewBox(width, height, this.baseWidth, this.baseHeight);
+      const vbStr = `${vb.x.toFixed(3)} ${vb.y.toFixed(3)} ${vb.width.toFixed(3)} ${vb.height.toFixed(3)}`;
+      if (this.svg.getAttribute('viewBox') !== vbStr) {
+        this.svg.setAttribute('viewBox', vbStr);
+      }
+    }
+
+    if (this.faceStage && typeof this.faceStage.setAttribute === 'function') {
+      const scale = this.state?.viewportScale ?? 1;
+      const offsetX = this.state?.viewportOffsetX ?? 0;
+      const offsetY = this.state?.viewportOffsetY ?? 0;
+      const transform = computeStageTransform(this.baseWidth, this.baseHeight, scale, offsetX, offsetY);
+      if (transform) {
+        if (this.faceStage.getAttribute('transform') !== transform) {
+          this.faceStage.setAttribute('transform', transform);
+        }
+      } else if (this.faceStage.hasAttribute('transform')) {
+        this.faceStage.removeAttribute('transform');
+      }
+    }
+  }
+
   initBackside() {
     if (!this.backsideGroup) return;
     const b = this.config.backside;
     if (b && b.asset) {
+      const lineColor = this.config.colors?.line ?? '#000000';
+      const extendArms = b.extendArms !== false && String(b.asset).includes('BRONE_FACE_BACKSIDE');
+      const armExt = extendArms
+        ? `
+        <line class="backside-arm-ext" x1="146.149" y1="99.3824" x2="-9853.851" y2="-1970.0893" stroke="${lineColor}" stroke-width="4.98" stroke-linecap="round" />
+        <line class="backside-arm-ext" x1="653.85" y1="99.3824" x2="10653.85" y2="-1970.0974" stroke="${lineColor}" stroke-width="4.98" stroke-linecap="round" />`
+        : '';
       this.backsideGroup.innerHTML = `
-        <image href="${b.asset}" x="${b.x ?? 0}" y="${b.y ?? 0}" width="${b.w ?? 800}" height="${b.h ?? 480}" />
+        <image href="${b.asset}" x="${b.x ?? 0}" y="${b.y ?? 0}" width="${b.w ?? 800}" height="${b.h ?? 480}" />${armExt}
       `;
     }
   }

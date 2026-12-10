@@ -258,6 +258,7 @@ async function initApp() {
     ? {
         ...baseConfig,
         ...localConfig,
+        canvas: { ...baseConfig.canvas, ...localConfig.canvas },
         gaze: { ...baseConfig.gaze, ...localConfig.gaze },
         bicara: {
           ...baseConfig.bicara,
@@ -289,6 +290,7 @@ async function initApp() {
   modeManager.visemeController = visemeController;
   modeManager.onVisemeModeChange = mode => panel.showVisemeMode(mode);
   modeManager.onVisemeOffsetChange = offset => panel.showVisemeOffset(offset);
+  modeManager.onViewportChange = () => panel.showViewportNotice();
   modeManager.panel = panel;
   modeManager.onModeChange = (mode) => {
     visemeController.stop();
